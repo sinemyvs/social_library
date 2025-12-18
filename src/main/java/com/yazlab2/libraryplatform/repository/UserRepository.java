@@ -1,0 +1,27 @@
+package com.yazlab2.libraryplatform.repository;
+
+import com.yazlab2.libraryplatform.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByEmail(String email);
+    Optional<User> findByUsername(String username);
+    boolean existsByEmail(String email);
+    boolean existsByUsername(String username);
+
+    @Query("SELECT f.followed.id FROM Follow f WHERE f.follower.id = :userId")
+    List<Long> findFollowingUserIds(@Param("userId") Long userId);
+
+    Optional<User> findByResetToken(String resetToken);
+
+    @Query("SELECT u FROM User u WHERE LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%'))")
+    List<User> searchByUsername(@Param("query") String query);
+}
+
